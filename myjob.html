@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My Job - Quick-Gigs</title>
+  <style>
+    /* তোমার আগের CSS থাকবে */
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f3f4f6;
+      margin: 0; padding: 20px;
+      color: #333;
+    }
+    .notice {
+      background: #fff3cd;
+      color: #856404;
+      border-left: 6px solid #ffc107;
+      padding: 15px 20px;
+      border-radius: 8px;
+      font-size: 16px;
+      margin-bottom: 25px;
+      box-shadow: 0 4px 6px rgb(0 0 0 / 0.1);
+      animation: slideIn 0.6s ease forwards;
+    }
+    @keyframes slideIn {
+      from {opacity: 0; transform: translateY(-20px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+    .job-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      max-width: 480px;
+      margin: 0 auto 40px;
+    }
+    .job-item {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgb(0 0 0 / 0.1);
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      animation: fadeIn 0.5s ease forwards;
+    }
+    @keyframes fadeIn {
+      from {opacity: 0;}
+      to {opacity: 1;}
+    }
+    .job-buttons {
+      display: flex;
+      gap: 10px;
+    }
+    button {
+      background: #4c1d95;
+      border: none;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      min-width: 120px;
+      font-size: 14px;
+      box-shadow: 0 2px 5px rgb(76 29 149 / 0.5);
+    }
+    button:hover {
+      background: #6b3dbd;
+      box-shadow: 0 4px 10px rgb(107 61 189 / 0.6);
+    }
+    .back-btn {
+      display: block;
+      max-width: 480px;
+      margin: 30px auto 0;
+      background: #e53e3e;
+      box-shadow: 0 3px 8px rgb(229 62 62 / 0.7);
+      font-size: 16px;
+      padding: 14px 0;
+      text-align: center;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: white;
+      transition: background-color 0.3s ease;
+    }
+    .back-btn:hover {
+      background: #9b2222;
+    }
+    /* Modal CSS ... (যেমন ছিল) */
+  </style>
+</head>
+<body>
+
+  <div class="notice">
+    <h2 style="color: #4c1d95; margin-bottom: 15px; font-weight: 700; font-size: 24px;">📌 কাজের নিয়ম:</h2>
+    <ul style="list-style: none; padding-left: 0; line-height: 1.6; font-size: 16px;">
+      <li>১) প্রথমে <strong>Job</strong> এর উপর ক্লিক করবেন।</li>
+      <li>২) এরপর যে লিংকে নিয়ে যাবে, সেখানের একটি স্কিনশর্ট নিবেন।</li>
+      <li>৩) সেখানে যদি কোন একাউন্ট করতে বলে বা এপস ডাউনলোড করতে বলে, তাহলে সেটা করে স্কিনশর্ট নিবেন। অথবা সেখানে ৩মিনিট পর আরেকটি স্কিনশর্ট নিবেন।</li>
+      <li>৪) এরপর ব্যাক এসে <strong>Submit Screenshot</strong> এ ক্লিক করে <strong>Telegram</strong> এ স্কিনশর্ট দুইটা জমা দিবেন।</li>
+      <li>৫) এইভাবে প্রতিদিন ১০টা কাজ সম্পূর্ণ করবেন।</li>
+      <li>৬) প্রতিদিন ২৪ ঘন্টা পর পর কাজ করবেন, তাহলে টাকা পাবেন</li>
+    </ul>
+    <p style="margin-top: 15px; background: #ffefc1; border-left: 5px solid #ffc107; padding: 12px; font-weight: 600; color: #856404; border-radius: 6px;">
+      (বি:দ্র: প্রতিদিন ১টা একাউন্ট থেকে ১০টার বেশি কাজ করতে পারবেন না। এবং ভুল কাজ করলে সারাজীবনের জন্য একাউন্ট সাসপেন্ড করে দেওয়া হবে ⚠)
+    </p>
+  </div>
+
+  <div class="job-list" id="jobList"></div>
+
+  <button class="back-btn" onclick="goBack()">⬅️ Back to Dashboard</button>
+
+  <!-- Modal -->
+  <div class="modal" id="screenshotModal">
+    <button class="close-btn" onclick="closeModal()">×</button>
+    <h3>স্কিনশর্ট জমার নিয়ম</h3>
+    <ul>
+      <li>১.কাজের লিংকে ঢুকে স্কিনশর্ট তুলুন।</li>
+      <li>২.৩ মিনিট পরে আরেকটি স্কিনশর্ট তুলুন।</li>
+    </ul>
+    <a href="https://t.me/QuickGigs_ss" target="_blank" class="telegram-link">
+      <img src="https://cdn-icons-png.flaticon.com/512/2111/2111646.png" alt="Telegram" />
+      এখানে Telegram এ জমা দিন
+    </a>
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <script>
+    // Firebase config এখানে বসাবে তোমার তথ্য
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT_ID.firebaseio.com",
+      projectId: "YOUR_PROJECT_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+
+    const jobLinks = [
+      "https://somebodydriver.com/g4n3kxd9?key=0a6e823bf84c599b48e21e290dcf2101",
+      "https://somebodydriver.com/puj23u14ec?key=91c4fdcb7e4c1abde4e7e36518f6d603",
+      "https://somebodydriver.com/cp64aahn6k?key=2384a590e5385709d9f9ec8900955bbd",
+      "https://somebodydriver.com/ct2guej1zz?key=bd45a8ccdca8d28eb0f7d72cdc455c43",
+      "https://somebodydriver.com/jqt60ipd?key=0aea67aeb6f19c66fbadbaf77637b6c1",
+      "https://somebodydriver.com/pju9kp80h3?key=62d46a8427d99b27c924f1048e32b87b",
+      "https://somebodydriver.com/ux3t23rcvm?key=dfb2eb943fc7ac977352d9ec6935b31b",
+      "https://somebodydriver.com/f6nh63uzgt?key=35600d552bc38ad21f1b6ac693842c21",
+      "https://somebodydriver.com/ppz3y72mz?key=00345a5da1c7cc9e663b93726e638485",
+      "https://somebodydriver.com/tfew2jdcim?key=126c5ab43409f3008405095d735a8573"
+    ];
+
+    const jobListEl = document.getElementById('jobList');
+    const modal = document.getElementById('screenshotModal');
+
+    auth.onAuthStateChanged(user => {
+      if (!user) {
+        alert("দয়া করে লগইন করুন!");
+        window.location.href = "/";
+        return;
+      }
+
+      // ইউজার UID ধরে রাখব
+      const uid = user.uid;
+
+      // কাজের লিস্ট দেখানো + সাবমিট ফাংশন
+      function addJobItem(title, index, link) {
+        const jobItem = document.createElement('div');
+        jobItem.className = 'job-item';
+
+        const jobNameBtn = document.createElement('button');
+        jobNameBtn.textContent = title;
+        jobNameBtn.onclick = () => window.open(link, '_blank');
+
+        const screenshotBtn = document.createElement('button');
+        screenshotBtn.textContent = 'Submit Screenshot';
+        screenshotBtn.onclick = () => submitJob(index, title);
+
+        const btnGroup = document.createElement('div');
+        btnGroup.className = 'job-buttons';
+        btnGroup.appendChild(jobNameBtn);
+        btnGroup.appendChild(screenshotBtn);
+
+        jobItem.appendChild(btnGroup);
+        jobListEl.appendChild(jobItem);
+      }
+
+      // Submit Screenshot ক্লিক করলে Firebase এ ডাটা আপলোড হবে
+      function submitJob(jobId, title) {
+        // কাজ সাবমিট করলে ডাটাবেজে যোগ করবো
+        const jobRef = db.ref(`jobHistory/${uid}/${jobId}`);
+
+        jobRef.set({
+          title: title,
+          status: "pending",
+          timestamp: Date.now()
+        }).then(() => {
+          alert("কাজটি সাবমিট করা হয়েছে! এখন অপেক্ষা করুন অ্যাডমিনের অনুমোদনের জন্য।");
+        }).catch(err => {
+          alert("সাবমিট করতে সমস্যা হয়েছে: " + err.message);
+        });
+      }
+
+      // UI তৈরি করা
+      jobLinks.forEach((link, index) => {
+        addJobItem(`Job ${index + 1}`, index, link);
+      });
+
+    });
+
+    function closeModal() {
+      modal.classList.remove('show');
+    }
+
+    function goBack() {
+      window.location.href = '/dashboard.html'; // তোমার ড্যাশবোর্ড URL বসাও
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EasyFreelancer Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: #f3f4f6; }
+    header { background: #4c1d95; color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-weight: bold; font-size: 18px; }
+    .menu-icon { font-size: 24px; cursor: pointer; }
+    .container { max-width: 500px; margin: auto; padding: 15px; }
+    .card { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 20px; padding: 16px; }
+    .notice { background: #fff3cd; color: #856404; border-left: 5px solid #ffc107; padding: 10px; border-radius: 8px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .button { background: #000; color: white; padding: 12px; border-radius: 8px; text-align: center; text-decoration: none; font-weight: bold; display: inline-block; margin-top: 10px; cursor: pointer; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; text-align: center; }
+    .stat { background: #e0e7ff; padding: 12px; border-radius: 10px; font-size: 14px; }
+    .referral { word-break: break-all; margin-top: 10px; font-size: 14px; }
+    .telegram-buttons { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .telegram-btn { background: #0088cc; color: white; padding: 12px; border-radius: 10px; text-align: center; text-decoration: none; flex: 1; display: flex; justify-content: center; align-items: center; gap: 8px; }
+    .telegram-btn img { width: 20px; height: 20px; }
+    .sidebar { position: fixed; top: 0; left: -100%; width: 80%; max-width: 320px; height: 100vh; background: white; box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1); overflow-y: auto; transition: left 0.3s ease; z-index: 1000; border-top-right-radius: 16px; border-bottom-right-radius: 16px; }
+    .sidebar.active { left: 0; }
+    .sidebar-header { background: linear-gradient(to right, #0f0c29, #302b63, #24243e); color: white; padding: 20px; border-top-right-radius: 16px; }
+    .sidebar-header img { width: 60px; height: 60px; border-radius: 50%; margin-bottom: 10px; }
+    .status { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12px; margin-top: 5px; color: white; font-weight: 600; }
+    .status.active { background: #28a745; }
+    .status.inactive { background: #dc3545; }
+    .info { font-size: 13px; margin-top: 8px; line-height: 1.5; }
+    .job-buttons { display: flex; justify-content: space-between; margin-top: 15px; gap: 10px; }
+    .job-button { flex: 1; padding: 10px; border-radius: 10px; text-align: center; color: white; font-weight: bold; font-size: 14px; }
+    .general { background: #0288d1; }
+    .pro { background: #ab47bc; }
+    .close-btn { position: absolute; top: 15px; right: 15px; font-size: 18px; background: white; color: #333; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; }
+    .menu { padding: 10px 20px; }
+    .menu-item { padding: 12px; border-bottom: 1px solid #eee; color: #333; font-size: 15px; display: flex; align-items: center; gap: 10px; cursor: pointer; text-decoration: none; }
+    .menu-item span { flex: 1; }
+    .menu-item:hover { background: #f0f0ff; }
+    .menu-item.logout { background: #ffecec; color: red; font-weight: bold; border-radius: 8px; margin-top: 10px; }
+    @media (max-width: 480px) { .stats { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo" style="line-height: 1.2;">
+      <strong style="font-size: 18px;">🌐 Quick-Gigs</strong><br />
+      <span style="font-size: 12px; color: #000;">Best Microjob platform in Bangladesh</span>
+    </div>
+    <div class="menu-icon" onclick="toggleSidebar()">☰</div>
+  </header>
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <button class="close-btn" onclick="toggleSidebar()">✕</button>
+      <center>
+        <img src="https://cdn-icons-png.flaticon.com/512/921/921347.png" alt="avatar">
+        <h3 id="userName">নাম</h3>
+        <span id="userStatus" class="status active">✅ ACTIVE</span>
+        <div class="info">
+          Ref ID: <span id="userId"></span><br>
+          Referral by: <span id="referredBy"></span><br>
+          Joined: <span id="joinDate"></span>
+        </div>
+      </center>
+      <div class="job-buttons">
+        <div class="job-button general" onclick="checkAccess('/myjob.html')">🛁 General Job</div>
+        <div class="job-button pro" onclick="checkAccess('/projob.html')">⭐ Pro Job</div>
+      </div>
+    </div>
+    <div class="menu">
+      <a href="/profile.html" class="menu-item">👤 <span>Profile</span></a>
+      <a href="#" onclick="checkAccess('/myjob.html')" class="menu-item">💼 <span>My Job</span></a>
+      <a href="#" class="menu-item" style="cursor: default; opacity: 0.6; pointer-events: none;">⭐ <span>Pro Jobs - Coming Soon</span></a>
+      <a href="/jobhistory.html" class="menu-item">📄 <span>Job History</span></a>
+      <a href="/giftcode.html" class="menu-item">🎁 <span>Gift Code</span></a>
+      <a href="/withdraw.html" class="menu-item">💳 <span>Withdraw</span></a>
+      <a href="/myteam.html" class="menu-item">👥 <span>My Team</span></a>
+      <a href="/helpline.html" class="menu-item">🎧 <span>Helpline</span></a>
+      <a href="#" onclick="logoutUser()" class="menu-item logout">↩️ <span>Logout</span></a>
+    </div>
+  </div>
+  <div class="container">
+    <div class="card">
+      <div class="notice">
+        📢 আজকের স্পেশাল ধামাকা অফার! 🎉 মাত্র ১০০ টাকায় অ্যাকাউন্ট অ্যাক্টিভেশন! 🎁 রেফার করলে পাবেন ৫০ টাকা কমিশন! 📣 অফার মিস না করে এখনই অ্যাক্টিভ করুন এবং রেফার করুন!
+      </div>
+      <div class="card" id="activationNotice" style="display:none;">
+        <div class="notice" style="justify-content: space-between; align-items: center;">
+          <span>⚠️ কাজ করার জন্য প্রথমে আপনার একাউন্ট একটিভ করুন।</span>
+          <button class="button" onclick="window.location.href='http://localhost:8080/Account%20Active/main.html'">Activate Account</button>
+      </div>
+    </div>
+    <div class="card stats">
+      <div class="stat"><strong id="jobBalance">00</strong><br>Jobs Balance</div>
+      <div class="stat"><strong id="totalWithdraw">00</strong><br>Total Withdraw</div>
+      <div class="stat"><strong id="referralIncome">0.00</strong><br>Referral Income</div>
+      <div class="stat"><strong id="totalIncome">BDT.00</strong><br>Total Income</div>
+    </div>
+    <div class="card">
+      <strong>Your Referral Link</strong>
+      <div class="referral" id="referralLinkContainer">
+        <a id="referralLink" href="#" target="_blank" style="color:#6a00ff; word-break: break-all;"></a>
+      </div>
+      <a class="button" href="#" onclick="copyReferralLink()">Copy</a>
+    </div>
+    <div class="card">
+      <div class="telegram-buttons">
+        <a class="telegram-btn" href="https://t.me/your_group" target="_blank">
+          <img src="https://cdn-icons-png.flaticon.com/512/2111/2111646.png" alt="Telegram" />
+          Join Telegram Group
+        </a>
+        <a class="telegram-btn" href="https://t.me/your_channel" target="_blank">
+          <img src="https://cdn-icons-png.flaticon.com/512/2111/2111646.png" alt="Telegram" />
+          Join Telegram Channel
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBaM2ZBAwfK88_Q6HBhpRQCytdlxb-7P_4",
+      authDomain: "project-ad-49d6e.firebaseapp.com",
+      projectId: "project-ad-49d6e",
+      storageBucket: "project-ad-49d6e.appspot.com",
+      messagingSenderId: "262013905305",
+      appId: "1:262013905305:web:512997369e3060dba4cb08",
+      databaseURL: "https://project-ad-49d6e-default-rtdb.firebaseio.com"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+    let currentUserData = null;
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('active');
+    }
+
+    function copyReferralLink() {
+      const referralLink = document.getElementById('referralLink').href;
+      navigator.clipboard.writeText(referralLink)
+        .then(() => alert('Referral link copied!'))
+        .catch(() => alert('Failed to copy referral link.'));
+    }
+
+    function logoutUser() {
+      auth.signOut().then(() => {
+        alert('Logged out successfully.');
+        window.location.href = '/';
+      });
+    }
+
+    function goToDeposit() {
+      window.location.href = '/deposit.html';
+    }
+
+    function checkAccess(pageUrl) {
+      if (currentUserData && currentUserData.isActive) {
+        window.location.href = pageUrl;
+      } else {
+        alert("❌ আপনার একাউন্ট একটিভ নয়, দয়া করে প্রথমে একাউন্ট একটিভ করুন।");
+      }
+    }
+
+    function renderUserData(userData) {
+      currentUserData = userData;
+      document.getElementById("userName").innerText = userData.firstName + " " + userData.lastName;
+      document.getElementById("userId").innerText = userData.referralId || userData.userId || 'N/A';
+      document.getElementById("referredBy").innerText = userData.referredBy || 'N/A';
+      document.getElementById("joinDate").innerText = userData.joinDate ? new Date(userData.joinDate).toLocaleDateString('bn-BD', { year: 'numeric', month: 'short', day: 'numeric' }) : 'N/A';
+      document.getElementById("jobBalance").innerText = userData.jobBalance !== undefined ? userData.jobBalance : '00';
+      document.getElementById("totalWithdraw").innerText = userData.withdraw !== undefined ? userData.withdraw : '00';
+      document.getElementById("referralIncome").innerText = userData.referralIncome !== undefined ? userData.referralIncome : '0.00';
+      const totalIncome = (parseFloat(userData.referralIncome) || 0) + (parseFloat(userData.jobBalance) || 0) - (parseFloat(userData.withdraw) || 0);
+      document.getElementById("totalIncome").innerText = "BDT. " + totalIncome.toFixed(2);
+      const referralId = userData.referralId || userData.userId || '';
+      const referralUrl = `https://easyfreelancer.com/register?by=${encodeURIComponent(referralId)}`;
+      const referralLinkEl = document.getElementById("referralLink");
+      referralLinkEl.innerText = referralUrl;
+      referralLinkEl.href = referralUrl;
+      const statusEl = document.getElementById("userStatus");
+      const activationNotice = document.getElementById("activationNotice");
+      if (userData.isActive) {
+        statusEl.classList.remove('inactive');
+        statusEl.classList.add('active');
+        statusEl.innerText = "✅ ACTIVE";
+        activationNotice.style.display = "none";
+      } else {
+        statusEl.classList.remove('active');
+        statusEl.classList.add('inactive');
+        statusEl.innerText = "❌ INACTIVE";
+        activationNotice.style.display = "block";
+      }
+    }
+
+    auth.onAuthStateChanged(user => {
+      if (user) {
+        const uid = user.uid;
+        db.ref('users/' + uid).once('value').then(snapshot => {
+          const userData = snapshot.val();
+          if (userData) {
+            renderUserData(userData);
+          } else {
+            alert('User data not found.');
+          }
+        }).catch(err => {
+          alert('Error loading user data: ' + err.message);
+        });
+      } else {
+        alert('Please login first!');
+        window.location.href = '/';
+      }
+    });
+  </script>
+</body>
+</html>

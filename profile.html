@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Profile Settings - EasyFreelancer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #f3f4f6; padding: 20px; max-width: 480px; margin: auto; }
+    h2 { color: #4c1d95; margin-bottom: 20px; }
+    label { display: block; margin-top: 15px; font-weight: 600; }
+    input[type="text"], input[type="password"] {
+      width: 100%; padding: 10px; margin-top: 6px; border-radius: 8px; border: 1px solid #ccc; font-size: 14px;
+    }
+    button {
+      margin-top: 20px; padding: 12px; background: #4c1d95; color: white; border: none; border-radius: 10px; font-weight: 600; cursor: pointer;
+      width: 100%;
+    }
+    img#profilePicPreview {
+      display: block; width: 100px; height: 100px; border-radius: 50%; object-fit: cover; margin-top: 10px;
+      border: 2px solid #4c1d95;
+    }
+    .message { margin-top: 15px; font-size: 14px; }
+    .error { color: red; }
+    .success { color: green; }
+    a.back-link { display: inline-block; margin-top: 15px; color: #4c1d95; text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h2>প্রোফাইল সেটিংস</h2>
+
+  <label for="firstName">নামের প্রথম অংশ</label>
+  <input type="text" id="firstName" placeholder="আপনার প্রথম নাম লিখুন" />
+
+  <label for="lastName">নামের শেষ অংশ</label>
+  <input type="text" id="lastName" placeholder="আপনার শেষ নাম লিখুন" />
+
+  <label for="profilePic">প্রোফাইল ছবি আপলোড করুন</label>
+  <input type="file" id="profilePic" accept="image/*" />
+  <img id="profilePicPreview" src="" alt="Profile Picture Preview" style="display:none;" />
+
+  <label for="currentPassword">বর্তমান পাসওয়ার্ড (পাসওয়ার্ড পরিবর্তনের জন্য)</label>
+  <input type="password" id="currentPassword" placeholder="বর্তমান পাসওয়ার্ড" />
+
+  <label for="newPassword">নতুন পাসওয়ার্ড</label>
+  <input type="password" id="newPassword" placeholder="নতুন পাসওয়ার্ড" />
+
+  <label for="confirmPassword">নতুন পাসওয়ার্ড নিশ্চিত করুন</label>
+  <input type="password" id="confirmPassword" placeholder="নতুন পাসওয়ার্ড আবার লিখুন" />
+
+  <button id="saveBtn">সেভ করুন</button>
+
+  <div class="message" id="message"></div>
+
+  <a href="/dashboard.html" class="back-link">← ড্যাশবোর্ডে ফিরে যান</a>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBaM2ZBAwfK88_Q6HBhpRQCytdlxb-7P_4",
+      authDomain: "project-ad-49d6e.firebaseapp.com",
+      projectId: "project-ad-49d6e",
+      storageBucket: "project-ad-49d6e.appspot.com",
+      messagingSenderId: "262013905305",
+      appId: "1:262013905305:web:512997369e3060dba4cb08",
+      databaseURL: "https://project-ad-49d6e-default-rtdb.firebaseio.com"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+    const storage = firebase.storage();
+
+    const firstNameInput = document.getElementById('firstName');
+    const lastNameInput = document.getElementById('lastName');
+    const profilePicInput = document.getElementById('profilePic');
+    const profilePicPreview = document.getElementById('profilePicPreview');
+    const currentPasswordInput = document.getElementById('currentPassword');
+    const newPasswordInput = document.getElementById('newPassword');
+    const confirmPasswordInput = document.getElementById('confirmPassword');
+    const saveBtn = document.getElementById('saveBtn');
+    const messageDiv = document.getElementById('message');
+
+    let currentUser = null;
+    let currentProfilePicUrl = '';
+
+    // ইউজার লোড ও ডাটা সেট করা
+    auth.onAuthStateChanged(user => {
+      if (user) {
+        currentUser = user;
+        loadUserProfile();
+      } else {
+        alert('অনুগ্রহ করে প্রথমে লগইন করুন।');
+        window.location.href = '/';
+      }
+    });
+
+    function loadUserProfile() {
+      const uid = currentUser.uid;
+      db.ref('users/' + uid).once('value').then(snapshot => {
+        const data = snapshot.val();
+        if (data) {
+          firstNameInput.value = data.firstName || '';
+          lastNameInput.value = data.lastName || '';
+          if(data.profilePicUrl) {
+            currentProfilePicUrl = data.profilePicUrl;
+            profilePicPreview.src = currentProfilePicUrl;
+            profilePicPreview.style.display = 'block';
+          }
+        }
+      }).catch(error => {
+        showMessage('ব্যবহারকারীর তথ্য লোড করতে সমস্যা হয়েছে: ' + error.message, true);
+      });
+    }
+
+    profilePicInput.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+          profilePicPreview.src = event.target.result;
+          profilePicPreview.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    saveBtn.addEventListener('click', async () => {
+      messageDiv.innerText = '';
+      const firstName = firstNameInput.value.trim();
+      const lastName = lastNameInput.value.trim();
+      const currentPassword = currentPasswordInput.value;
+      const newPassword = newPasswordInput.value;
+      const confirmPassword = confirmPasswordInput.value;
+      const profileFile = profilePicInput.files[0];
+
+      if (!firstName || !lastName) {
+        showMessage('নাম দুইটি ক্ষেত্রই অবশ্যই পূরণ করতে হবে।', true);
+        return;
+      }
+
+      // পাসওয়ার্ড চেঞ্জের জন্য চেক
+      if (currentPassword || newPassword || confirmPassword) {
+        if (!currentPassword || !newPassword || !confirmPassword) {
+          showMessage('পাসওয়ার্ড পরিবর্তনের জন্য সব পাসওয়ার্ড ক্ষেত্র পূরণ করুন।', true);
+          return;
+        }
+        if (newPassword !== confirmPassword) {
+          showMessage('নতুন পাসওয়ার্ড এবং নিশ্চিত পাসওয়ার্ড মেলেনি।', true);
+          return;
+        }
+      }
+
+      // প্রথমে প্রোফাইল ছবি আপলোড (যদি ফাইল থাকে)
+      let profilePicUrl = currentProfilePicUrl;
+      if (profileFile) {
+        try {
+          const storageRef = storage.ref();
+          const fileRef = storageRef.child('profile_pics/' + currentUser.uid + '/' + profileFile.name);
+          await fileRef.put(profileFile);
+          profilePicUrl = await fileRef.getDownloadURL();
+        } catch (error) {
+          showMessage('প্রোফাইল ছবি আপলোডে সমস্যা হয়েছে: ' + error.message, true);
+          return;
+        }
+      }
+
+      // নাম এবং প্রোফাইল ছবি ডাটাবেজে আপডেট
+      try {
+        await db.ref('users/' + currentUser.uid).update({
+          firstName: firstName,
+          lastName: lastName,
+          profilePicUrl: profilePicUrl
+        });
+      } catch (error) {
+        showMessage('ডাটাবেজে আপডেট করতে সমস্যা হয়েছে: ' + error.message, true);
+        return;
+      }
+
+      // পাসওয়ার্ড পরিবর্তন (যদি দরকার হয়)
+      if (currentPassword && newPassword && confirmPassword) {
+        try {
+          // রি-অথেনটিকেট ইউজার
+          const credential = firebase.auth.EmailAuthProvider.credential(currentUser.email, currentPassword);
+          await currentUser.reauthenticateWithCredential(credential);
+
+          // পাসওয়ার্ড আপডেট
+          await currentUser.updatePassword(newPassword);
+        } catch (error) {
+          showMessage('পাসওয়ার্ড পরিবর্তনে সমস্যা: ' + error.message, true);
+          return;
+        }
+      }
+
+      showMessage('আপনার প্রোফাইল সফলভাবে আপডেট হয়েছে!', false);
+
+      // সব ইনপুট ফাঁকা করো (password fields)
+      currentPasswordInput.value = '';
+      newPasswordInput.value = '';
+      confirmPasswordInput.value = '';
+    });
+
+    function showMessage(msg, isError) {
+      messageDiv.innerText = msg;
+      messageDiv.className = 'message ' + (isError ? 'error' : 'success');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Team</title>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f3f4f6;
+      margin: 0;
+      padding: 0;
+    }
+    .header {
+      background: #4c1d95;
+      color: white;
+      padding: 16px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+    }
+    .container {
+      max-width: 600px;
+      margin: auto;
+      padding: 15px;
+    }
+    .generation {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .generation h3 {
+      font-size: 16px;
+      color: #4c1d95;
+      margin-bottom: 10px;
+    }
+    .member {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f9f9f9;
+      margin-bottom: 8px;
+      padding: 10px;
+      border-radius: 8px;
+    }
+    .avatar {
+      width: 38px;
+      height: 38px;
+      background: #c7d2fe;
+      color: #4c1d95;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      border-radius: 50%;
+    }
+    .info {
+      flex: 1;
+    }
+    .name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .status {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      color: white;
+      font-weight: bold;
+    }
+    .active { background: #28a745; }
+    .inactive { background: #dc3545; }
+  </style>
+</head>
+<body>
+  <div class="header">👥 আমার টিম (G1, G2, G3)</div>
+  <div class="container">
+    <div id="g1" class="generation">
+      <h3>🔹 G1 - সরাসরি রেফার</h3>
+      <div id="g1List">লোড হচ্ছে...</div>
+    </div>
+    <div id="g2" class="generation">
+      <h3>🔸 G2 - আপনার রেফারদের রেফার</h3>
+      <div id="g2List">লোড হচ্ছে...</div>
+    </div>
+    <div id="g3" class="generation">
+      <h3>🔸 G3 - G2 এর রেফার</h3>
+      <div id="g3List">লোড হচ্ছে...</div>
+    </div>
+  </div>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBaM2ZBAwfK88_Q6HBhpRQCytdlxb-7P_4",
+      authDomain: "project-ad-49d6e.firebaseapp.com",
+      databaseURL: "https://project-ad-49d6e-default-rtdb.firebaseio.com",
+      projectId: "project-ad-49d6e",
+      storageBucket: "project-ad-49d6e.appspot.com",
+      messagingSenderId: "262013905305",
+      appId: "1:262013905305:web:512997369e3060dba4cb08"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+
+    function createMemberCard(user) {
+      return `
+        <div class="member">
+          <div class="avatar">${(user.firstName || 'U')[0]}</div>
+          <div class="info">
+            <div class="name">${user.firstName || ''} ${user.lastName || ''}</div>
+            <div class="status ${user.isActive ? 'active' : 'inactive'}">${user.isActive ? 'Active' : 'Inactive'}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function getUsersReferredBy(refId, allUsers) {
+      return Object.values(allUsers).filter(u => u.referredBy === refId);
+    }
+
+    function loadTeam(uid) {
+      db.ref('users').once('value').then(snapshot => {
+        const allUsers = snapshot.val();
+        const currentUser = allUsers[uid];
+        const g1 = getUsersReferredBy(uid, allUsers);
+
+        // G2
+        let g2 = [];
+        g1.forEach(user => {
+          g2.push(...getUsersReferredBy(user.userId, allUsers));
+        });
+
+        // G3
+        let g3 = [];
+        g2.forEach(user => {
+          g3.push(...getUsersReferredBy(user.userId, allUsers));
+        });
+
+        // Render
+        document.getElementById('g1List').innerHTML = g1.length ? g1.map(createMemberCard).join('') : 'কেউ নেই।';
+        document.getElementById('g2List').innerHTML = g2.length ? g2.map(createMemberCard).join('') : 'কেউ নেই।';
+        document.getElementById('g3List').innerHTML = g3.length ? g3.map(createMemberCard).join('') : 'কেউ নেই।';
+      });
+    }
+
+    auth.onAuthStateChanged(user => {
+      if (user) {
+        loadTeam(user.uid);
+      } else {
+        alert("Please login first.");
+        window.location.href = "/";
+      }
+    });
+  </script>
+</body>
+</html>

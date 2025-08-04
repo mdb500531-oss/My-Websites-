@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Register / Login</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body { font-family: Arial; background: #f6f6ff; padding: 20px; }
+    .form-container { background: white; padding: 20px; border-radius: 10px; max-width: 400px; margin: auto; box-shadow: 0 0 10px #ccc; }
+    input { width: 100%; padding: 10px; margin: 10px 0; border: 2px solid #6a00ff; border-radius: 8px; }
+    button { width: 100%; background: black; color: white; padding: 12px; border: none; border-radius: 8px; cursor: pointer; }
+    .toggle-link, .forgot-link { text-align: center; margin-top: 15px; color: #6a00ff; cursor: pointer; font-size: 14px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Register Form -->
+  <div class="form-container" id="registerForm">
+    <div style="text-align:center;">
+      <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiV1L80nuIvNxpNvzBZlID_1uUBrPy6JShAc-Xmq0LYRiF5J5y7aUCXLtBeNKKz7-NBNhUN4tnCtyOSytlpoG0qzjB-k77GcGhwdnHC9UNcmw_Vu8ZW4LAsYlvm17tgtSoR6cAwGUW9HBl-7PXojQl8KDAfxqT4QAQuPYRAwEcvTiA4ro4xY3uB9Oh4lE4/s16000/IMG_20250804_014643.jpg" alt="Logo" style="max-height: 50px;" />
+    </div>
+    <h2>Register</h2>
+    <input type="text" id="referralId" placeholder="Referral ID" />
+    <input type="text" id="firstName" placeholder="First Name" />
+    <input type="text" id="lastName" placeholder="Last Name" />
+    <input type="email" id="email" placeholder="E-mail Address" />
+    <input type="text" id="phone" placeholder="Phone Number" />
+    <input type="password" id="password" placeholder="Password" />
+    <input type="password" id="confirmPassword" placeholder="Confirm Password" />
+    <button onclick="registerUser()">Register</button>
+    <div class="toggle-link" onclick="toggleForms()">Already registered? Login</div>
+  </div>
+
+  <!-- Login Form -->
+  <div class="form-container hidden" id="loginForm">
+    <div style="text-align:center;">
+      <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiV1L80nuIvNxpNvzBZlID_1uUBrPy6JShAc-Xmq0LYRiF5J5y7aUCXLtBeNKKz7-NBNhUN4tnCtyOSytlpoG0qzjB-k77GcGhwdnHC9UNcmw_Vu8ZW4LAsYlvm17tgtSoR6cAwGUW9HBl-7PXojQl8KDAfxqT4QAQuPYRAwEcvTiA4ro4xY3uB9Oh4lE4/s16000/IMG_20250804_014643.jpg" alt="Logo" style="max-height: 50px;" />
+    </div>
+    <h2>Login</h2>
+    <input type="text" id="loginPhoneOrEmail" placeholder="Phone number OR Gmail" />
+    <input type="password" id="loginPassword" placeholder="Password" />
+    <button onclick="loginUser()">Login</button>
+    <div class="forgot-link" onclick="resetPassword()">Forgot Password?</div>
+    <div class="toggle-link" onclick="toggleForms()">Don't have an account? Register</div>
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyBaM2ZBAwfK88_Q6HBhpRQCytdlxb-7P_4",
+    authDomain: "project-ad-49d6e.firebaseapp.com",
+    projectId: "project-ad-49d6e",
+    storageBucket: "project-ad-49d6e.appspot.com",
+    messagingSenderId: "262013905305",
+    appId: "1:262013905305:web:512997369e3060dba4cb08",
+    databaseURL: "https://project-ad-49d6e-default-rtdb.firebaseio.com"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.database();
+
+  function toggleForms() {
+    document.getElementById("registerForm").classList.toggle("hidden");
+    document.getElementById("loginForm").classList.toggle("hidden");
+  }
+
+  window.onload = function () {
+    const urlParams = new URLSearchParams(window.location.search);
+    const ref = urlParams.get('ref');
+    if (ref) {
+      document.getElementById('referralId').value = ref;
+    }
+  }
+
+  function registerUser() {
+    const email = document.getElementById("email").value;
+    const phone = document.getElementById("phone").value;
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+    const referredBy = document.getElementById("referralId").value;
+
+    if (password !== confirmPassword) {
+      alert("Passwords do not match");
+      return;
+    }
+
+    auth.createUserWithEmailAndPassword(email, password)
+      .then((userCredential) => {
+        const uid = userCredential.user.uid;
+        const now = new Date().toISOString();
+
+        db.ref('users/' + uid).set({
+          referralId: phone, // মোবাইল নাম্বার হবে রেফারেল আইডি
+          referredBy: referredBy, // ইনপুটের রেফারাল আইডি
+          firstName: document.getElementById("firstName").value,
+          lastName: document.getElementById("lastName").value,
+          email: email,
+          phone: phone,
+          joinDate: now,
+          referralIncome: 0,
+          withdraw: 0,
+          jobBalance: 0
+        });
+
+        alert("Registration successful!");
+      })
+      .catch((error) => {
+        alert("Error: " + error.message);
+      });
+  }
+
+  function loginUser() {
+    const emailOrPhone = document.getElementById("loginPhoneOrEmail").value;
+    const password = document.getElementById("loginPassword").value;
+
+    auth.signInWithEmailAndPassword(emailOrPhone, password)
+      .then(() => {
+        window.location.href = "http://localhost:8080/dashboard.html";
+      })
+      .catch((error) => {
+        alert("Login failed: " + error.message);
+      });
+  }
+
+  function resetPassword() {
+    const email = prompt("Enter your registered email:");
+    if (!email) return;
+
+    auth.sendPasswordResetEmail(email)
+      .then(() => {
+        alert("Password reset link sent to your email.");
+      })
+      .catch((error) => {
+        alert("Error: " + error.message);
+      });
+  }
+</script>
+
+</body>
+</html>    

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Withdraw Request with Firebase</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+    body {
+      margin: 0;
+      background: #f4f6fa;
+      padding: 15px;
+      color: #111827;
+    }
+    .section {
+      max-width: 500px;
+      margin: auto;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+      padding: 25px 30px;
+    }
+    h3 {
+      margin-top: 24px;
+      margin-bottom: 14px;
+      font-weight: 600;
+      font-size: 18px;
+      color: #111827;
+      user-select: none;
+    }
+    .wallets, .methods, .amounts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+    .wallet, .method, .amount {
+      flex: 1 0 40%;
+      max-width: 48%;
+      background: linear-gradient(145deg, #ffffff, #e5e7eb);
+      border-radius: 16px;
+      padding: 16px 10px;
+      text-align: center;
+      cursor: pointer;
+      border: 2px solid transparent;
+      box-shadow: 0 5px 10px rgba(0,0,0,0.08);
+      transition: all 0.3s ease;
+      user-select: none;
+      font-weight: 600;
+      color: #111827;
+      outline-offset: 4px;
+      outline-color: transparent;
+      outline-style: solid;
+      outline-width: 2px;
+      position: relative;
+    }
+    .wallet span {
+      display: block;
+      margin-top: 6px;
+      font-weight: 700;
+      color: #1f2937;
+    }
+    .method img {
+      max-width: 48px;
+      margin-bottom: 8px;
+    }
+    .wallet:hover, .method:hover, .amount:hover {
+      box-shadow: 0 6px 20px rgba(109, 40, 217, 0.3);
+      outline-color: #6d28d9;
+      transform: translateY(-3px) scale(1.03);
+    }
+    .wallet.active, .method.active, .amount.active {
+      border-color: #6d28d9;
+      background: linear-gradient(145deg, #ede9fe, #ddd6fe);
+      box-shadow: 0 8px 25px rgba(109, 40, 217, 0.5);
+      transform: translateY(-4px) scale(1.05);
+      outline-color: #6d28d9;
+      z-index: 2;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 2px solid #d1d5db;
+      font-size: 16px;
+      margin-top: 8px;
+      transition: all 0.3s ease;
+      outline: none;
+      background: #fff;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+      font-weight: 600;
+      color: #111827;
+    }
+    input[type="text"]:focus {
+      border-color: #6d28d9;
+      box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.25);
+    }
+    .confirm-btn {
+      width: 100%;
+      padding: 16px;
+      background: #000000;
+      color: white;
+      font-size: 18px;
+      font-weight: 700;
+      border: none;
+      border-radius: 40px;
+      cursor: pointer;
+      margin-top: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.35);
+      transition: all 0.3s ease;
+      user-select: none;
+    }
+    .confirm-btn:hover {
+      background: #2c2c2c;
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+    .balance-info {
+      margin-top: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #4b5563;
+      user-select: none;
+      text-align: center;
+    }
+    @media(max-width:480px){
+      .wallet, .method, .amount {
+        flex: 1 0 100%;
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="section">
+    <h3>🚀 কোন Wallet থেকে উইথড্র করবেন?</h3>
+    <div class="wallets">
+      <div class="wallet active" id="jobWallet" onclick="selectWallet('Job')" role="button" tabindex="0" aria-pressed="true">
+        Job Wallet <span id="jobWalletBalance">৳0.00</span>
+      </div>
+      <div class="wallet" id="refWallet" onclick="selectWallet('Referral')" role="button" tabindex="0" aria-pressed="false">
+        Referral Wallet <span id="refWalletBalance">৳0.00</span>
+      </div>
+    </div>
+
+    <h3>💸 বর্তমান ব্যালেন্স: <span id="currentBalance">৳0.00</span></h3>
+
+    <h3>📱 যেকোনো একটি মাধ্যম বেছে নিন</h3>
+    <div class="methods" role="radiogroup" aria-label="Payment Methods">
+      <div class="method active" id="bkash" onclick="selectMethod('Bkash')" role="radio" tabindex="0" aria-checked="true">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ6FA8Rd4dzfg0Im90C9-GLZJp4OwMTeL0ALQvuCkBvtRXFfRGXNEpBPcA6&s=10" alt="Bkash">
+        বিকাশ
+      </div>
+      <div class="method" id="nagad" onclick="selectMethod('Nagad')" role="radio" tabindex="-1" aria-checked="false">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcREo5mRAnriT9O_o1-JuuFICVsTPbdf2dHmSUY8dYhm_eNdfRiRp3TFn_9W&s=10" alt="Nagad">
+        নগদ
+      </div>
+    </div>
+
+    <h3>📞 নাম্বার লিখুন যেটাতে টাকা পাঠানো হবে</h3>
+    <input type="text" id="numberInput" placeholder="আপনার নাম্বার দিন" aria-label="Payment Number" inputmode="tel" pattern="[0-9+]+" />
+
+    <h3>💰 টাকার পরিমাণ নির্বাচন করুন</h3>
+    <div class="amounts" role="radiogroup" aria-label="Amount Selection">
+      <div class="amount" onclick="selectAmount(25, 5)" role="radio" tabindex="0" aria-checked="false">Tk.25<br>(Charge: 5)</div>
+      <div class="amount" onclick="selectAmount(250, 20)" role="radio" tabindex="0" aria-checked="false">Tk.250<br>(Charge: 20)</div>
+      <div class="amount" onclick="selectAmount(350, 25)" role="radio" tabindex="0" aria-checked="false">Tk.350<br>(Charge: 25)</div>
+      <div class="amount" onclick="selectAmount(450, 30)" role="radio" tabindex="0" aria-checked="false">Tk.450<br>(Charge: 30)</div>
+      <div class="amount" onclick="selectAmount(550, 35)" role="radio" tabindex="0" aria-checked="false">Tk.550<br>(Charge: 35)</div>
+      <div class="amount" onclick="selectAmount(650, 40)" role="radio" tabindex="0" aria-checked="false">Tk.650<br>(Charge: 40)</div>
+      <div class="amount" onclick="selectAmount(750, 45)" role="radio" tabindex="0" aria-checked="false">Tk.750<br>(Charge: 45)</div>
+    </div>
+
+    <button class="confirm-btn" onclick="confirmWithdraw()" aria-label="Confirm Withdraw">
+      ✅ Confirm Withdraw
+    </button>
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <script>
+    // তোমার Firebase Config এখানে বসাও:
+    const firebaseConfig = {
+      apiKey: "AIzaSyBaM2ZBAwfK88_Q6HBhpRQCytdlxb-7P_4",
+      authDomain: "project-ad-49d6e.firebaseapp.com",
+      projectId: "project-ad-49d6e",
+      storageBucket: "project-ad-49d6e.appspot.com",
+      messagingSenderId: "262013905305",
+      appId: "1:262013905305:web:512997369e3060dba4cb08",
+      databaseURL: "https://project-ad-49d6e-default-rtdb.firebaseio.com"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+
+    // সিলেক্টেড ভেরিয়েবল
+    let selectedWallet = 'Job';
+    let selectedMethod = 'Bkash';
+    let selectedAmount = 0;
+    let selectedCharge = 0;
+
+    // ইউজারের ব্যালেন্স রাখার জন্য অবজেক্ট
+    let userBalances = {
+      jobBalance: 0,
+      referralBalance: 0
+    };
+
+    // Wallet ব্যালেন্স UI আপডেট
+    function updateBalanceUI() {
+      let balance = 0;
+      if (selectedWallet === 'Job') {
+        balance = userBalances.jobBalance || 0;
+      } else if (selectedWallet === 'Referral') {
+        balance = userBalances.referralBalance || 0;
+      }
+      document.getElementById('currentBalance').innerText = `৳${balance.toFixed(2)}`;
+    }
+
+    // Wallet সিলেক্ট ফাংশন
+    function selectWallet(wallet) {
+      selectedWallet = wallet;
+      document.getElementById('jobWallet').classList.toggle('active', wallet === 'Job');
+      document.getElementById('jobWallet').setAttribute('aria-pressed', wallet === 'Job');
+      document.getElementById('refWallet').classList.toggle('active', wallet === 'Referral');
+      document.getElementById('refWallet').setAttribute('aria-pressed', wallet === 'Referral');
+      updateBalanceUI();
+    }
+
+    // Method সিলেক্ট ফাংশন
+    function selectMethod(method) {
+      selectedMethod = method;
+      document.querySelectorAll('.method').forEach(el => {
+        el.classList.remove('active');
+        el.setAttribute('aria-checked', 'false');
+        el.tabIndex = -1;
+      });
+      const selectedEl = document.getElementById(method.toLowerCase());
+      if(selectedEl){
+        selectedEl.classList.add('active');
+        selectedEl.setAttribute('aria-checked', 'true');
+        selectedEl.tabIndex = 0;
+      }
+    }
+
+    // Amount সিলেক্ট ফাংশন
+    function selectAmount(amount, charge) {
+      let balance = selectedWallet === 'Job' ? userBalances.jobBalance : userBalances.referralBalance;
+      if (amount > balance) {
+        alert(`⚠️ নির্বাচিত পরিমাণ আপনার ব্যালেন্সের থেকে বেশি। আপনার ব্যালেন্স: ৳${balance.toFixed(2)}`);
+        return;
+      }
+      selectedAmount = amount;
+      selectedCharge = charge;
+      document.querySelectorAll('.amount').forEach(el => {
+        el.classList.remove('active');
+        el.setAttribute('aria-checked', 'false');
+        el.tabIndex = -1;
+      });
+      event.currentTarget.classList.add('active');
+      event.currentTarget.setAttribute('aria-checked', 'true');
+      event.currentTarget.tabIndex = 0;
+    }
+
+    // Withdraw confirm ফাংশন
+    function confirmWithdraw() {
+      const phone = document.getElementById('numberInput').value.trim();
+      if (!phone || !selectedAmount) {
+        alert("⚠️ নাম্বার ও পরিমাণ নির্বাচন করুন।");
+        return;
+      }
+
+      // ব্যালেন্স চেক (আবার)
+      let balance = selectedWallet === 'Job' ? userBalances.jobBalance : userBalances.referralBalance;
+      if (selectedAmount > balance) {
+        alert(`⚠️ আপনার ব্যালেন্সের থেকে বেশি টাকা উইথড্র করতে পারবেন না। আপনার ব্যালেন্স: ৳${balance.toFixed(2)}`);
+        return;
+      }
+
+      // Withdraw রিকোয়েস্ট ডাটাবেসে পুশ করা
+      auth.onAuthStateChanged(user => {
+        if (user) {
+          const uid = user.uid;
+          // Withdraw রিকোয়েস্ট ডাটাবেস রেফারেন্স
+          const withdrawRef = db.ref('withdrawRequests/' + uid);
+          // ডাটা তৈরি
+          const newWithdraw = {
+            wallet: selectedWallet,
+            method: selectedMethod,
+            phone: phone,
+            amount: selectedAmount,
+            charge: selectedCharge,
+            timestamp: Date.now(),
+            status: 'pending'
+          };
+          // পুশ
+          withdrawRef.push(newWithdraw)
+            .then(() => {
+              alert("✅ Withdraw request সফলভাবে জমা হয়েছে!");
+              // ইনপুট ও সিলেকশন রিসেট
+              resetForm();
+            })
+            .catch(error => {
+              alert("❌ Withdraw request জমা দিতে সমস্যা হয়েছে: " + error.message);
+            });
+        } else {
+          alert("❌ লগইন করুন প্রথমে।");
+          window.location.href = '/login.html';
+        }
+      });
+    }
+
+    // ফর্ম রিসেট
+    function resetForm() {
+      // নাম্বার ফিল্ড খালি
+      document.getElementById('numberInput').value = '';
+      selectedAmount = 0;
+      selectedCharge = 0;
+      document.querySelectorAll('.amount').forEach(el => {
+        el.classList.remove('active');
+        el.setAttribute('aria-checked', 'false');
+        el.tabIndex = -1;
+      });
+    }
+
+    // ইউজারের ব্যালেন্স Firebase থেকে লোড করা
+    auth.onAuthStateChanged(user => {
+      if (user) {
+        const uid = user.uid;
+        db.ref('users/' + uid).once('value')
+          .then(snapshot => {
+            const userData = snapshot.val();
+            if (userData) {
+              userBalances.jobBalance = parseFloat(userData.jobBalance) || 0;
+              userBalances.referralBalance = parseFloat(userData.referralBalance) || 0;
+
+              // UI তে ব্যালেন্স দেখানো
+              document.getElementById('jobWalletBalance').innerText = `৳${userBalances.jobBalance.toFixed(2)}`;
+              document.getElementById('refWalletBalance').innerText = `৳${userBalances.referralBalance.toFixed(2)}`;
+              updateBalanceUI();
+            } else {
+              alert("User data পাওয়া যায়নি!");
+            }
+          })
+          .catch(error => {
+            alert("User data লোড করতে সমস্যা হয়েছে: " + error.message);
+          });
+      } else {
+        alert("লগইন করুন প্রথমে!");
+        window.location.href = '/login.html';
+      }
+    });
+  </script>
+</body>
+</html>

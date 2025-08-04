@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎁 গিফট কোড রিডিম</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f9fafb;
+      padding: 20px;
+    }
+    .container {
+      max-width: 400px;
+      margin: auto;
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #4c1d95;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      margin-bottom: 15px;
+    }
+    .button {
+      background: #4c1d95;
+      color: white;
+      padding: 12px;
+      width: 100%;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      font-weight: bold;
+    }
+    .button:hover {
+      background: #3b0f74;
+    }
+    #giftMessage {
+      margin-top: 15px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🎁 গিফট কোড রিডিম করুন</h2>
+    <input type="text" id="giftCodeInput" placeholder="এখানে গিফট কোড লিখুন" />
+    <button class="button" onclick="redeemGiftCode()">✅ কনফার্ম</button>
+    <div id="giftMessage"></div>
+  </div>
+
+  <!-- Firebase Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBaM2ZBAwfK88_Q6HBhpRQCytdlxb-7P_4",
+      authDomain: "project-ad-49d6e.firebaseapp.com",
+      projectId: "project-ad-49d6e",
+      storageBucket: "project-ad-49d6e.appspot.com",
+      messagingSenderId: "262013905305",
+      appId: "1:262013905305:web:512997369e3060dba4cb08",
+      databaseURL: "https://project-ad-49d6e-default-rtdb.firebaseio.com"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+    let currentUserData = null;
+
+    // Check user login
+    auth.onAuthStateChanged(user => {
+      if (user) {
+        const uid = user.uid;
+        db.ref('users/' + uid).once('value').then(snapshot => {
+          currentUserData = snapshot.val();
+        }).catch(err => {
+          document.getElementById('giftMessage').innerText = "⚠️ ইউজার ডেটা লোড হয়নি!";
+        });
+      } else {
+        alert("⚠️ অনুগ্রহ করে আগে লগইন করুন।");
+        window.location.href = "/";
+      }
+    });
+
+    function redeemGiftCode() {
+      const code = document.getElementById("giftCodeInput").value.trim();
+      const messageEl = document.getElementById("giftMessage");
+
+      if (!code) {
+        messageEl.style.color = "red";
+        messageEl.innerText = "⚠️ দয়া করে একটি কোড লিখুন।";
+        return;
+      }
+
+      db.ref('giftcodes/' + code).once('value').then(snapshot => {
+        if (snapshot.exists()) {
+          const giftData = snapshot.val();
+          const amount = parseFloat(giftData.amount || 0);
+          const uid = auth.currentUser.uid;
+          const currentBalance = parseFloat(currentUserData.jobBalance || 0);
+          const newBalance = currentBalance + amount;
+
+          db.ref('users/' + uid).update({
+            jobBalance: newBalance
+          }).then(() => {
+            db.ref('giftcodes/' + code).remove(); // Delete gift code
+            messageEl.style.color = "green";
+            messageEl.innerText = `✅ সফলভাবে ${amount} টাকা যোগ হয়েছে!`;
+            document.getElementById("giftCodeInput").value = "";
+          });
+        } else {
+          messageEl.style.color = "red";
+          messageEl.innerText = " দয়া করে সঠিক কোডটি বসান এবং আবার চেষ্টা করুন🥲";
+        }
+      }).catch(error => {
+        messageEl.style.color = "red";
+        messageEl.innerText = "⚠️ সমস্যা হয়েছে: " + error.message;
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bkash Payment</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Baloo Da 2', cursive;
+      background: linear-gradient(to right, #ffe0e6, #fff);
+      padding: 20px;
+    }
+
+    h2 {
+      text-align: center;
+      color: #d81b60;
+      font-size: 32px;
+      margin-bottom: 30px;
+    }
+
+    .payment-box {
+      max-width: 420px;
+      margin: auto;
+      background-color: #fff;
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    .copy-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #fce4ec;
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin-bottom: 15px;
+    }
+
+    .number-text {
+      font-size: 24px;
+      font-weight: bold;
+      color: #c2185b;
+    }
+
+    .copy-btn {
+      background-color: #ec407a;
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .copy-btn:hover {
+      background-color: #ad1457;
+    }
+
+    .payment-box p {
+      font-size: 16px;
+      margin: 10px 0;
+      color: #333;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      margin-bottom: 15px;
+    }
+
+    button.submit-btn {
+      width: 100%;
+      padding: 14px;
+      background-color: #d81b60;
+      color: #fff;
+      font-size: 18px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    button.submit-btn:hover {
+      background-color: #ad1457;
+    }
+
+    .support {
+      text-align: center;
+      font-size: 14px;
+      margin-top: 15px;
+    }
+
+    .support a {
+      color: #0d47a1;
+      text-decoration: none;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Bkash Payment</h2>
+
+  <div class="payment-box">
+    <p><b>Send Money করুন এই নাম্বারে:</b></p>
+    <div class="copy-section">
+      <span class="number-text" id="numberText">01827454894</span>
+      <button class="copy-btn" onclick="copyText()">কপি</button>
+    </div>
+
+    <p>⚠️ শুধুমাত্র <b>Send Money</b> করুন</p>
+    <p>🔢 আপনার ট্রানজ্যাকশন আইডি লিখুন:</p>
+    <input type="text" id="trxID" placeholder="Transaction ID দিন">
+   <button class="submit-btn" onclick="window.location.href='http://localhost:8080/dashboard.html'">Submit</button>
+    <p style="text-align:center; color:#777;">⏳ ১ঘন্টার মধ্যে অ্যাকাউন্ট Active হবে</p>
+
+    <div class="support">
+      সমস্যা হলে <a href="https://t.me/QuickGigs_ss">যোগাযোগ করুন</a>
+    </div>
+  </div>
+
+  <script>
+    function copyText() {
+      const number = document.getElementById("numberText").textContent;
+      navigator.clipboard.writeText(number).then(() => {
+        alert("নাম্বার কপি হয়েছে!");
+      });
+    }
+
+    function submitTrx() {
+      const trx = document.getElementById("trxID").value;
+      if (trx.length < 6) {
+        alert("সঠিক Transaction ID লিখুন");
+      } else {
+        document.querySelector('.payment-box').innerHTML = `
+          <h3 style="color: green; text-align: center;">✅ ধন্যবাদ!</h3>
+          <p style="text-align: center; font-size: 18px;">দয়া করে অপেক্ষা করুন...<br><br>🤝 খুব শীঘ্রই আপনার একাউন্ট অ্যাকটিভ করা হবে।<br>📲 ড্যাশবোর্ডে নিয়ে যাওয়া হচ্ছে...</p>
+        `;
+        setTimeout(() => {
+          window.location.href = "dashboard.html"; // আপনার ড্যাশবোর্ড URL দিন
+        }, 3000);
+      }
+    }
+  </script>
+
+</body>
+</html>
